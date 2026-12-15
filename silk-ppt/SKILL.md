@@ -1,5 +1,15 @@
 # 丝滑跳舞PPT
 
+## 执行步骤（给执行 agent，照做即可）
+
+1. 装依赖：`pip install python-pptx Pillow numpy`（演示 MP4 另需系统 ffmpeg）。
+2. 素材已随仓库分发：跳舞 GIF、背景图、字体在 `assets/` 下以 `.b64` 文本存放，脚本首次运行会自动解码还原，无需手动处理。
+3. 把用户数据填进文案：分镜版改 `scripts/render_storyboard.py` 与 `scripts/build_ppt_storyboard.py` 里的标题/数据文字；九页版改 `scripts/slides_def.py` 的文字。示例数据必须换成用户真实数据或标注示例。
+4. 生成 PPTX：`python3 scripts/build_ppt_storyboard.py <输出目录>`（11 页分镜版）或 `python3 scripts/build_ppt.py <输出目录>`（9 页版）。
+5. 渲染演示 MP4：`python3 scripts/render_storyboard.py <输出目录>` 或 `python3 scripts/render_demo.py <输出目录>`。
+6. 验证：PPTX 第 2 页起 slide XML 含 morph；MP4 用 ffprobe 查 1280×720/30fps。交付 PPTX+MP4，说明平滑切换需 Office 2019 以上或新版 WPS。
+
+
 ## 理解效果
 
 - 把丝滑感归因于平滑切换。同一角色、卡片和图标在相邻页改变位置、大小和旋转，观众看到的是连续移动和伪镜头推进。
@@ -86,6 +96,6 @@
 
 - 脚本：`scripts/render_storyboard.py <输出目录>` 渲染 1280×720/30fps/26 秒演示 MP4（原创合成节拍音轨）；`scripts/build_ppt_storyboard.py <输出目录>` 生成 11 页 PPTX，Morph 平滑切换、自动换片时长与分镜一致、跳舞 GIF 嵌入。改内容改脚本内文案与数据，示例数据须标注。
 
-- 素材：`assets/bg_studio_v3.png` 无墙角影棚背景（render 脚本可程序化重绘）；`assets/fonts/NotoSerifSC.ttf`、`NotoSansSC.ttf` 为 Google Fonts 可变字体，SIL Open Font License 1.1 授权，可免费商用与再分发；`assets/qiu_dance.gif` 跳舞角色。二进制素材不随 GitHub 仓库分发，按「准备素材」生成或从 Google Fonts 下载字体后放入对应路径。
+- 素材：`assets/bg_studio_v3.png` 无墙角影棚背景（render 脚本可程序化重绘）；`assets/fonts/NotoSerifSC.ttf`、`NotoSansSC.ttf` 为 Google Fonts 可变字体，SIL Open Font License 1.1 授权，可免费商用与再分发；`assets/qiu_dance.gif` 跳舞角色。素材随仓库以 .b64 分发、首次运行自动解码（字体为 GB2312 常用字子集，Noto Serif SC 900 / Sans SC 500）。
 
 - 与原版的差距（如实告知用户）：角色没有原版敬礼/出拳/抓镜头专属姿势，用跳舞帧位移+缩放+旋转近似，透视冲击弱于原版 3D 角色；毛玻璃为半透明白+高光+柔影模拟，无真实背景模糊与 3D 透视倾斜；镜头靠元素运动模拟，无持续慢推环绕；PPT 版内容页每章只取一个版式，字体指定 Noto Serif SC，对方没装会回退宋体类字体。
