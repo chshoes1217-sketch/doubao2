@@ -4,6 +4,7 @@ BASE=Path(__file__).resolve().parent.parent
 OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'workspace/naiwa-ppt'
 OUT.mkdir(parents=True,exist_ok=True)
 sys.path.insert(0,str(BASE/'scripts'))
+sys.path.insert(0,str(Path(__file__).resolve().parent)); from bootstrap_assets import ensure_assets; ensure_assets()
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from slides_def import SLIDES
 W,H=1280,720; FPS=30; HOLD=0.65; TRANS=1.45
@@ -13,7 +14,8 @@ dance_frames=[]
 for _i in range(_gif.n_frames):
     _gif.seek(_i); dance_frames.append(_gif.convert('RGBA').copy())
 CUR=[0.0]
-FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
+FONT=str(BASE/'assets/fonts/NotoSansSC.ttf')
+if not __import__('os').path.exists(FONT): FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 FONTB=str(BASE/'assets/ZCOOLKuaiLe-Regular.ttf')  # 站酷快乐体 for headings
 import os
 if not os.path.exists(FONTB): FONTB=FONT

@@ -2,6 +2,7 @@
 """秋2026年度总结 v3 — 按奶蛙原版分镜复刻结构/风格，内容为虚拟示例数据。"""
 import math, subprocess, sys, wave
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent)); from bootstrap_assets import ensure_assets; ensure_assets()
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 

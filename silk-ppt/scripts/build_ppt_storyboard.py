@@ -7,6 +7,7 @@ ROOT = BASE
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / 'output'
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(Path.home() / 'workspace/.pylibs'))
+sys.path.insert(0,str(Path(__file__).resolve().parent)); from bootstrap_assets import ensure_assets; ensure_assets()
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor

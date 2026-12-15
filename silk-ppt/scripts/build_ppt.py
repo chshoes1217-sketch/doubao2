@@ -4,6 +4,7 @@ BASE=Path(__file__).resolve().parent.parent
 OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'workspace/naiwa-ppt'
 OUT.mkdir(parents=True,exist_ok=True)
 sys.path.insert(0,str(Path.home()/'workspace/.pylibs')); sys.path.insert(0,str(BASE/'scripts'))
+sys.path.insert(0,str(Path(__file__).resolve().parent)); from bootstrap_assets import ensure_assets; ensure_assets()
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
