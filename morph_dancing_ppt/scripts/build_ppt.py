@@ -36,20 +36,20 @@ def add_text(slide, el):
         p.alignment={'left':PP_ALIGN.LEFT,'center':PP_ALIGN.CENTER,'right':PP_ALIGN.RIGHT}[el.get('align','left')]
         for r in p.runs:
             r.font.size=Pt(el['size']*0.75); r.font.bold=el.get('bold',False)
-            r.font.color.rgb=hexcol(el['color']); r.font.name='Microsoft YaHei'
+            r.font.color.rgb=hexcol(el['color']); r.font.name='ZCOOL KuaiLe' if el.get('bold') else 'Microsoft YaHei'
     if el.get('rot'): tb.rotation=el['rot']
     return tb
 
 def add_card(slide, el):
     sh=slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,X(el['x']),Y(el['y']),X(el['w']),Y(el['h']))
     sh.name='!!'+el['id']; sh.adjustments[0]=0.08
-    sh.fill.solid(); sh.fill.fore_color.rgb=RGBColor(255,255,255); set_alpha(sh,68)
-    sh.line.color.rgb=RGBColor(0xB9,0xD2,0xEC); sh.line.width=Pt(1.2)
-    sh.shadow.inherit=False
+    sh.fill.solid(); sh.fill.fore_color.rgb=RGBColor(255,255,255); set_alpha(sh,42)
+    sh.line.color.rgb=RGBColor(255,255,255); sh.line.width=Pt(1.5)
+    sh.shadow.inherit=True
     tf=sh.text_frame; tf.word_wrap=True; tf.vertical_anchor=MSO_ANCHOR.TOP
     tf.margin_left=Inches(0.18); tf.margin_right=Inches(0.12); tf.margin_top=Inches(0.12)
     p=tf.paragraphs[0]; p.text=el['text']
-    for r in p.runs: r.font.size=Pt(19); r.font.bold=True; r.font.color.rgb=hexcol('#274b73'); r.font.name='Microsoft YaHei'
+    for r in p.runs: r.font.size=Pt(19); r.font.bold=True; r.font.color.rgb=hexcol('#274b73'); r.font.name='ZCOOL KuaiLe'
     p2=tf.add_paragraph(); p2.text=el.get('body','')
     for r in p2.runs: r.font.size=Pt(13); r.font.color.rgb=hexcol('#7a93ad'); r.font.name='Microsoft YaHei'
     return sh
@@ -57,9 +57,9 @@ def add_card(slide, el):
 def add_icon(slide, el):
     sh=slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,X(el['x']),Y(el['y']),X(el['w']),Y(el['h']))
     sh.name='!!'+el['id']; sh.adjustments[0]=0.28
-    sh.fill.solid(); sh.fill.fore_color.rgb=RGBColor(0xDCE,0xEC//16,0xFF) if False else RGBColor(0xDC,0xEC,0xFF); set_alpha(sh,72)
-    sh.line.color.rgb=RGBColor(0xA9,0xC6,0xE8); sh.line.width=Pt(1)
-    sh.shadow.inherit=False
+    sh.fill.solid(); sh.fill.fore_color.rgb=RGBColor(0xDCE,0xEC//16,0xFF) if False else RGBColor(0xDC,0xEC,0xFF); set_alpha(sh,38)
+    sh.line.color.rgb=RGBColor(255,255,255); sh.line.width=Pt(1.25)
+    sh.shadow.inherit=True
     tf=sh.text_frame; tf.word_wrap=False
     p=tf.paragraphs[0]; p.text=el['text']; p.alignment=PP_ALIGN.CENTER
     for r in p.runs: r.font.size=Pt(el['w']*0.34); r.font.color.rgb=hexcol('#4a7fc1'); r.font.name='Microsoft YaHei'

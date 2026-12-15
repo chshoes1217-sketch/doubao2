@@ -14,7 +14,7 @@ for _i in range(_gif.n_frames):
     _gif.seek(_i); dance_frames.append(_gif.convert('RGBA').copy())
 CUR=[0.0]
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-FONTB='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+FONTB=str(BASE/'assets/ZCOOLKuaiLe-Regular.ttf')  # 站酷快乐体 for headings
 import os
 if not os.path.exists(FONTB): FONTB=FONT
 def font(size,bold=False):
@@ -23,6 +23,31 @@ def hexcol(h,a=255):
     h=h.lstrip('#'); return tuple(int(h[i:i+2],16) for i in (0,2,4))+(a,)
 def ease(t): return t*t*(3-2*t)
 def lerp(a,b,t): return a+(b-a)*t
+
+
+def draw_glass(img,x,y,w,h,radius,a,tint=(255,255,255),tint_alpha=95):
+    x,y,w,h=int(x),int(y),int(w),int(h)
+    if w<=4 or h<=4: return
+    # soft shadow
+    sh=Image.new('RGBA',(W,H),(0,0,0,0)); sd=ImageDraw.Draw(sh)
+    sd.rounded_rectangle((x+3,y+8,x+w+3,y+h+8),radius=radius,fill=(90,120,180,int(a*0.28)))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    # backdrop blur (frosted glass)
+    box=(max(0,x),max(0,y),min(W,x+w),min(H,y+h))
+    crop=img.crop(box).filter(ImageFilter.GaussianBlur(14))
+    mask=Image.new('L',(box[2]-box[0],box[3]-box[1]),0); md=ImageDraw.Draw(mask)
+    md.rounded_rectangle((0,0,box[2]-box[0],box[3]-box[1]),radius=radius,fill=int(a))
+    img.paste(crop,box,mask)
+    # tint + border + top highlight
+    layer=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(layer)
+    d.rounded_rectangle((x,y,x+w,y+h),radius=radius,fill=tint+(int(a*tint_alpha/255),),outline=(255,255,255,int(a*0.95)),width=2)
+    d.line((x+radius,y+2,x+w-radius,y+2),fill=(255,255,255,int(a*0.9)),width=2)
+    shine=Image.new('RGBA',(W,H),(0,0,0,0)); shd=ImageDraw.Draw(shine)
+    shd.polygon([(x+w*0.08,y+h),(x+w*0.42,y),(x+w*0.62,y),(x+w*0.28,y+h)],fill=(255,255,255,int(a*0.20)))
+    smask=Image.new('L',(W,H),0); ImageDraw.Draw(smask).rounded_rectangle((x,y,x+w,y+h),radius=radius,fill=255)
+    shine.putalpha(Image.composite(shine.getchannel('A'),Image.new('L',(W,H),0),smask))
+    layer.alpha_composite(shine)
+    img.alpha_composite(layer)
 
 def draw_el(img,el):
     a=int(255*el.get('alpha',1))
@@ -33,14 +58,21 @@ def draw_el(img,el):
         c=dance_frames[int(CUR[0])%len(dance_frames)].resize((max(2,int(h)),max(2,int(h))),Image.LANCZOS)
         if el.get('rot'): c=c.rotate(-el['rot'],expand=True,resample=Image.BICUBIC)
         if a<255: c.putalpha(c.getchannel('A').point(lambda v:v*a//255))
-        layer.alpha_composite(c,(int(x-(c.width-w)/2),int(y)))
+        cx=int(x-(c.width-w)/2)
+        # contact shadow + floor reflection
+        sh=Image.new('RGBA',(W,H),(0,0,0,0)); sd=ImageDraw.Draw(sh)
+        sd.ellipse((cx+c.width*0.18,y+h*0.94,cx+c.width*0.82,y+h*1.02),fill=(70,90,140,int(a*0.30)))
+        layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+        refl=c.transpose(Image.FLIP_TOP_BOTTOM).resize((c.width,max(2,int(c.height*0.32))))
+        refl.putalpha(refl.getchannel('A').point(lambda v:int(v*0.16)))
+        layer.alpha_composite(refl.filter(ImageFilter.GaussianBlur(2)),(cx,int(y+h*0.98)))
+        layer.alpha_composite(c,(cx,int(y)))
     elif el['type']=='icon':
-        d.rounded_rectangle((x,y,x+w,y+h),radius=w*0.28,fill=(220,236,255,int(a*0.72)),outline=(169,198,232,a),width=2)
+        draw_glass(img,x,y,w,h,int(w*0.28),a,tint=(215,235,255),tint_alpha=80)
         f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(w*0.42))
         d.text((x+w/2,y+h/2),el['text'],font=f,fill=(74,127,193,a),anchor='mm')
     elif el['type']=='card':
-        d.rounded_rectangle((x+4,y+6,x+w+4,y+h+6),radius=18,fill=(120,150,190,int(a*0.18)))
-        d.rounded_rectangle((x,y,x+w,y+h),radius=18,fill=(255,255,255,int(a*0.68)),outline=(185,210,236,a),width=2)
+        draw_glass(img,x,y,w,h,20,a,tint=(255,255,255),tint_alpha=72)
         d.text((x+22,y+18),el['text'],font=font(25,True),fill=(39,75,115,a))
         d.text((x+22,y+58),el.get('body',''),font=font(17),fill=(122,147,173,a))
     elif el['type']=='bar':
